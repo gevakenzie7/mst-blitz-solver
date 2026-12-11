@@ -3,9 +3,9 @@ import os
 # Minimum Spanning Tree Blitz: fastest exact MST solver.
 # Reads the single graph file from /input/<id>.in and writes the exact
 # MST total weight (or -1 when disconnected) to /output/<id>.out.
-# Kruskal with a sort of (weight, u, v) tuples and an iterative
-# union-find with path halving + union by size. Exact Python ints
-# throughout: weights go up to 2**62 - 1 and the answer past 2**63.
+# Kruskal: sort (weight, u, v) tuples, iterative union-find with path
+# halving + union by size. Exact Python ints throughout: weights go up
+# to 2**62 - 1 and the answer past 2**63, so no floats anywhere.
 
 def main():
     names = os.listdir("/input")
@@ -26,7 +26,7 @@ def main():
         edges = list(zip(d[4::3], d[2::3], d[3::3]))
         edges.sort()
 
-        parent = list(range(n))
+        par = list(range(n))
         size = [1] * n
         total = 0
         taken = 0
@@ -37,24 +37,24 @@ def main():
                 continue
             # find(u) with path halving, inlined
             pu = u
-            p = parent[pu]
+            p = par[pu]
             while p != pu:
-                parent[pu] = parent[p]
+                par[pu] = par[p]
                 pu = p
-                p = parent[pu]
+                p = par[pu]
             # find(v) with path halving, inlined
             pv = v
-            p = parent[pv]
+            p = par[pv]
             while p != pv:
-                parent[pv] = parent[p]
+                par[pv] = par[p]
                 pv = p
-                p = parent[pv]
+                p = par[pv]
             if pu == pv:
                 continue
             # union by size
             if size[pu] < size[pv]:
                 pu, pv = pv, pu
-            parent[pv] = pu
+            par[pv] = pu
             size[pu] += size[pv]
             total += w
             taken += 1
